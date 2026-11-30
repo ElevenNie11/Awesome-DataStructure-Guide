@@ -4,7 +4,7 @@ public class RadixSort_readable{
     private static void radixSort(int[] arr){
         if(arr == null || arr.length <= 1) return ;
         int max = arr[0];
-        for(int i = 0; i < arr.length; i++){
+        for(int i = 1; i < arr.length; i++){
             if(arr[i] > max){
                 max = arr[i];
             }
@@ -18,7 +18,7 @@ public class RadixSort_readable{
                 bucket[digitPlace_number]++; 
             }
 
-            for(int i = 1; i < arr.length; i++){
+            for(int i = 1; i < bucket.length; i++){
                 bucket[i] = bucket[i] + bucket[i - 1];
             }
 
