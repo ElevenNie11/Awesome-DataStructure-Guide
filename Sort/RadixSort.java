@@ -28,6 +28,7 @@ public class RadixSort{
             for(int i = 1; i < bucket.length; i++){
                 bucket[i] = bucket[i] + bucket[i - 1];
             }
+            // 从右到左才稳定
             int[] temp = new int[arr.length];
             for(int i = arr.length - 1; i >= 0; i--){
                 int number = (arr[i] / radix) % 10;
