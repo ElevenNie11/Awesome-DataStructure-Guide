@@ -18,6 +18,7 @@ public class RadixSort_readable{
                 bucket[digitPlace_number]++; 
             }
 
+            // 注意：当我们要累计某个数位出现的总次数时，i的条件是小于bucket.length，而不是小于arr.length，否则会造成边界错误
             for(int i = 1; i < bucket.length; i++){
                 bucket[i] = bucket[i] + bucket[i - 1];
             }
