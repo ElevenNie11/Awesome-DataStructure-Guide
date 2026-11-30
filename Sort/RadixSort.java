@@ -16,6 +16,7 @@ public class RadixSort{
         }
         
         // 当前处理的数位：1是个位 / 10是十位 / 100是百位
+        // 迭代总次数：最大值又几位数就迭代几次：max / radix > 0
         for(int radix = 1; max / radix > 0; radix *= 10){
             int[] bucket = new int[10];
             // 统计每个数字（0到9）在当前数位出现的次数
