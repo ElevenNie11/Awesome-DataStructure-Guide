@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f6f7fb">
+    <title>归并排序 · 可视化演示</title>
+    <style>
+        :root { color-scheme:light; --ink:#182033; --muted:#798196; --paper:#fff; --canvas:#f5f6fa; --violet:#7359e8; --violet-dark:#5c43d0; --mint:#37b89a; --amber:#f0a64a; --blue:#55a8d8; }
+        * { box-sizing:border-box; }
+        body { margin:0; min-height:100vh; background:radial-gradient(ellipse at 13% 0%,rgba(128,107,239,.09),transparent 34rem),var(--canvas); color:var(--ink); font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif; }
+        button,input { font:inherit; }
+        .shell { width:min(1220px,calc(100% - 48px)); margin:0 auto; padding:34px 0 44px; }
+        .topline { display:flex; align-items:center; justify-content:space-between; margin-bottom:34px; }
+        .brand { display:flex; align-items:center; gap:11px; color:#3c4358; font-size:13px; font-weight:700; letter-spacing:.02em; }
+        .brand-mark { display:grid; width:30px; height:30px; place-items:center; border-radius:10px; background:#ece8ff; color:var(--violet); font-size:17px; }
+        .topic { padding:8px 12px; border:1px solid #e7e4f5; border-radius:999px; background:rgba(255,255,255,.72); color:#706b86; font-size:12px; font-weight:650; }
+        .intro { margin-bottom:25px; }
+        .eyebrow { margin:0 0 9px; color:var(--violet); font-size:11px; font-weight:800; letter-spacing:.13em; }
+        h1 { margin:0; font-size:clamp(29px,4vw,42px); letter-spacing:-.045em; line-height:1.15; }
+        .subtitle { margin:12px 0 0; color:var(--muted); font-size:14px; line-height:1.75; }
+        .layout { display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:17px; align-items:stretch; }
+        .card { border:1px solid rgba(229,231,239,.9); border-radius:18px; background:var(--paper); box-shadow:0 9px 28px rgba(32,39,64,.045); }
+        .visual { min-width:0; padding:22px 23px 19px; }
+        .heading { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; }
+        .heading h2,.control h2 { margin:0; font-size:15px; font-weight:750; }
+        .heading p { margin:5px 0 0; color:var(--muted); font-size:12px; }
+        .badge { display:inline-flex; align-items:center; gap:7px; flex:0 0 auto; padding:7px 10px; border-radius:999px; background:#f2efff; color:var(--violet-dark); font-size:11px; font-weight:750; }
+        .dot { width:6px; height:6px; border-radius:50%; background:currentColor; }
+        .chart { min-height:302px; margin-top:21px; padding:19px 15px 26px; overflow:hidden; border:1px solid #eef0f5; border-radius:14px; background:linear-gradient(to bottom,transparent 24%,#edf0f5 24.3%,transparent 24.8%),linear-gradient(to bottom,transparent 49%,#edf0f5 49.3%,transparent 49.8%),linear-gradient(to bottom,transparent 74%,#edf0f5 74.3%,transparent 74.8%),#fbfcfe; }
+        .bars { display:flex; height:255px; align-items:flex-end; justify-content:center; gap:clamp(5px,1.1vw,13px); }
+        .column { position:relative; display:flex; width:min(58px,8%); min-width:24px; height:100%; flex:1 1 0; flex-direction:column; align-items:center; justify-content:flex-end; }
+        .value { margin-bottom:7px; color:#5f687a; font-size:11px; font-weight:750; font-variant-numeric:tabular-nums; }
+        .bar { width:100%; min-height:16px; border:1px solid #d8dce7; border-bottom:0; border-radius:8px 8px 2px 2px; background:linear-gradient(180deg,#dfe3ec,#cdd3e0); transition:height .28s ease,background .25s ease,border-color .25s ease; }
+        .bar.sorted { border-color:#42b79c; background:linear-gradient(180deg,#77d7bf,#42b89a); }
+        .bar.current { border-color:#e9a043; background:linear-gradient(180deg,#ffd18c,#f2aa4b); box-shadow:0 0 0 3px rgba(242,170,75,.13); }
+        .bar.source { border-color:#8a75eb; background:linear-gradient(180deg,#b3a6ff,#826ee8); }
+        .bar.write { border-color:#5da9d0; background:linear-gradient(180deg,#a4dcf4,#66b5dc); }
+        .index { position:absolute; bottom:-21px; color:#a0a6b4; font-size:10px; font-variant-numeric:tabular-nums; }
+        .axis { display:block; margin-top:8px; color:#adb2bf; font-size:9px; text-align:right; letter-spacing:.05em; text-transform:uppercase; }
+        .legend { display:flex; flex-wrap:wrap; gap:10px 17px; margin-top:17px; }
+        .legend-item { display:inline-flex; align-items:center; gap:6px; color:#737b8d; font-size:11px; }
+        .swatch { width:9px; height:9px; border-radius:3px; background:#d3d8e3; }
+        .swatch.sorted { background:var(--mint); } .swatch.current { background:var(--amber); } .swatch.source { background:var(--violet); } .swatch.write { background:var(--blue); }
+        .focus-row { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:20px; padding:12px 14px; border:1px solid #eeeafc; border-radius:12px; background:#faf9ff; }
+        .focus-copy { color:#77728b; font-size:11px; line-height:1.55; }
+        .focus-copy strong { display:block; color:#3c3655; font-size:12px; }
+        .focus-value { display:grid; min-width:68px; min-height:36px; padding:0 10px; place-items:center; border:1px solid #dfd8ff; border-radius:10px; background:#fff; color:var(--violet-dark); font-size:13px; font-weight:800; font-variant-numeric:tabular-nums; }
+        .control { padding:21px 19px; }
+        .control-note { margin:6px 0 19px; color:var(--muted); font-size:11px; line-height:1.6; }
+        .buttons { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+        .button { display:inline-flex; min-height:39px; align-items:center; justify-content:center; gap:7px; padding:0 12px; border:1px solid #e5e7ef; border-radius:10px; background:#fff; color:#4d5669; cursor:pointer; font-size:11px; font-weight:720; transition:transform .15s ease,background .15s ease,border-color .15s ease,box-shadow .15s ease; }
+        .button:hover:not(:disabled) { transform:translateY(-1px); border-color:#cbc4f5; box-shadow:0 4px 12px rgba(59,48,120,.08); }
+        .button:focus-visible,input:focus-visible { outline:3px solid rgba(115,89,232,.25); outline-offset:2px; }
+        .button:disabled { cursor:not-allowed; opacity:.42; }
+        .button.primary { grid-column:1/-1; min-height:43px; border-color:var(--violet); background:var(--violet); color:#fff; }
+        .button.primary:hover:not(:disabled) { border-color:var(--violet-dark); background:var(--violet-dark); }
+        .divider { height:1px; margin:20px 0 17px; background:#e8eaf1; }
+        .setting { margin-top:15px; }
+        .setting-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:9px; }
+        .setting-head label { color:#626b7e; font-size:11px; font-weight:700; }
+        .setting-value { color:var(--violet-dark); font-size:11px; font-weight:800; font-variant-numeric:tabular-nums; }
+        input[type=range] { width:100%; height:4px; margin:5px 0; appearance:none; border-radius:999px; background:#e8e5f6; cursor:pointer; }
+        input[type=range]::-webkit-slider-thumb { width:14px; height:14px; appearance:none; border:2px solid #fff; border-radius:50%; background:var(--violet); box-shadow:0 1px 4px rgba(44,34,98,.28); }
+        input[type=range]::-moz-range-thumb { width:11px; height:11px; border:2px solid #fff; border-radius:50%; background:var(--violet); box-shadow:0 1px 4px rgba(44,34,98,.28); }
+        .range-labels { display:flex; justify-content:space-between; margin-top:5px; color:#a1a7b4; font-size:9px; }
+        .metrics { display:grid; grid-template-columns:repeat(3,1fr); gap:7px; }
+        .metric { min-width:0; padding:10px 8px 9px; border:1px solid #eef0f5; border-radius:10px; background:#fbfcfe; }
+        .metric-value { color:#30394d; font-size:17px; font-weight:800; font-variant-numeric:tabular-nums; }
+        .metric-label { margin-top:4px; color:#9299a8; font-size:9px; white-space:nowrap; }
+        .progress-head { display:flex; justify-content:space-between; margin:20px 0 8px; color:#767e90; font-size:10px; }
+        .progress-head strong { color:#565f72; font-variant-numeric:tabular-nums; }
+        .progress-track { height:5px; overflow:hidden; border-radius:999px; background:#eeeef5; }
+        .progress-fill { width:0; height:100%; border-radius:inherit; background:linear-gradient(90deg,#9a87f2,var(--violet)); transition:width .2s ease; }
+        .below { display:grid; grid-template-columns:minmax(0,1fr) minmax(300px,.9fr); gap:17px; margin-top:17px; }
+        .explain,.code { padding:20px 22px; }
+        .panel-title { display:flex; align-items:center; gap:8px; margin:0 0 13px; font-size:13px; font-weight:760; }
+        .panel-icon { display:grid; width:24px; height:24px; place-items:center; border-radius:8px; background:#f0edff; color:var(--violet); font-size:12px; }
+        .message { min-height:42px; margin:0; color:#697286; font-size:12px; line-height:1.75; }
+        .chips { display:flex; flex-wrap:wrap; gap:7px; margin-top:15px; }
+        .chip { padding:6px 9px; border:1px solid #edf0f5; border-radius:999px; color:#737b8b; font-size:10px; }
+        .chip b { color:#485166; }
+        .code { background:#202336; color:#edf0fa; }
+        .code .panel-title { color:#f1f2fa; }
+        .code .panel-icon { background:rgba(156,139,255,.15); color:#bcb0ff; }
+        .language { margin-left:auto; color:#969db3; font-family:ui-monospace,SFMono-Regular,Consolas,monospace; font-size:9px; font-weight:500; }
+        .code-list { display:grid; gap:3px; margin:0; padding:0; list-style:none; }
+        .code-line { min-height:21px; padding:3px 8px; border-left:2px solid transparent; border-radius:4px; color:#c5cad9; font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace; font-size:10px; line-height:1.5; white-space:pre; transition:background .18s ease,color .18s ease; }
+        .code-line.active { border-left-color:#a899ff; background:rgba(148,128,255,.13); color:#fff; }
+        .kw { color:#c3a6ff; }
+        .code-note { margin:9px 0 0; color:#9aa1b5; font-size:10px; line-height:1.6; }
+        .footer { display:flex; justify-content:space-between; gap:18px; margin-top:17px; padding:0 4px; color:#9299a8; font-size:10px; }
+        .footer strong { color:#747c8f; }
+        @media(max-width:900px) { .layout { grid-template-columns:minmax(0,1fr) 270px; } .below { grid-template-columns:1fr; } }
+        @media(max-width:700px) { .shell { width:min(100% - 28px,560px); padding-top:22px; } .topline { margin-bottom:28px; } .layout { grid-template-columns:1fr; } .control { order:-1; } .buttons { grid-template-columns:1.2fr 1fr 1fr; } .button.primary { grid-column:auto; } .control .divider,.control .setting { display:none; } .control-note { margin-bottom:12px; } .chart { min-height:250px; padding-right:9px; padding-left:9px; } .bars { height:205px; gap:5px; } .column { min-width:18px; } .value { font-size:9px; } .visual { padding:17px 14px 15px; } .explain,.code { padding:17px 15px; } .footer { align-items:flex-start; flex-direction:column; gap:5px; } }
+        @media(prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto!important; transition-duration:.01ms!important; animation-duration:.01ms!important; } }
+    </style>
+</head>
+<body>
+    <main class="shell">
+        <div class="topline"><div class="brand"><span class="brand-mark" aria-hidden="true">↗</span><span>算法实验室</span></div><span class="topic">排序 · 04</span></div>
+        <header class="intro"><p class="eyebrow">SORTING VISUALIZER</p><h1>归并排序</h1><p class="subtitle">把数组递归拆成更小的部分，再将有序子数组逐步合并。</p></header>
+        <section class="layout" aria-label="归并排序可视化演示">
+            <article class="card visual">
+                <div class="heading"><div><h2>数组状态</h2><p>橙色表示正在比较，蓝色表示当前写入位置</p></div><span class="badge"><span class="dot"></span><span id="stateText">准备开始</span></span></div>
+                <div class="chart" role="img" aria-label="归并排序数组柱状图"><div class="bars" id="bars"></div><span class="axis">数组下标</span></div>
+                <div class="legend" aria-label="颜色说明"><span class="legend-item"><i class="swatch sorted"></i>已合并区间</span><span class="legend-item"><i class="swatch"></i>待处理</span><span class="legend-item"><i class="swatch current"></i>正在比较</span><span class="legend-item"><i class="swatch source"></i>选中的来源</span><span class="legend-item"><i class="swatch write"></i>写入位置</span></div>
+                <div class="focus-row"><div class="focus-copy"><strong id="focusLabel">左右子数组</strong><span id="focusHint">拆分后分别排序，再从小到大合并</span></div><div class="focus-value" id="focusValue" aria-live="polite">—</div></div>
+            </article>
+            <aside class="card control" aria-label="演示控制">
+                <h2>演示控制</h2><p class="control-note">自动播放或逐步查看子数组的比较和写入过程。</p>
+                <div class="buttons"><button class="button primary" id="playButton" type="button"><span id="playIcon">▶</span><span id="playText">开始演示</span></button><button class="button" id="stepButton" type="button">⏭ 单步</button><button class="button" id="resetButton" type="button">↺ 重置</button><button class="button" id="randomButton" type="button">⤨ 随机数组</button></div>
+                <div class="divider"></div>
+                <div class="setting"><div class="setting-head"><label for="sizeRange">数组长度</label><span class="setting-value" id="sizeValue">10 个</span></div><input id="sizeRange" type="range" min="6" max="16" value="10" aria-label="数组长度"><div class="range-labels"><span>6 个</span><span>16 个</span></div></div>
+                <div class="setting"><div class="setting-head"><label for="speedRange">播放速度</label><span class="setting-value" id="speedValue">1×</span></div><input id="speedRange" type="range" min="1" max="5" value="1" aria-label="播放速度"><div class="range-labels"><span>慢</span><span>快</span></div></div>
+                <div class="divider"></div>
+                <div class="metrics" aria-label="排序统计"><div class="metric"><div class="metric-value" id="comparisonCount">0</div><div class="metric-label">比较次数</div></div><div class="metric"><div class="metric-value" id="writeCount">0</div><div class="metric-label">写入次数</div></div><div class="metric"><div class="metric-value" id="mergeCount">0</div><div class="metric-label">合并区间</div></div></div>
+                <div class="progress-head"><span>演示进度</span><strong id="progressText">0 / 0</strong></div><div class="progress-track" role="progressbar" aria-label="演示进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="progress-fill" id="progressFill"></div></div>
+            </aside>
+        </section>
+        <section class="below" aria-label="算法说明与代码">
+            <article class="card explain"><h2 class="panel-title"><span class="panel-icon" aria-hidden="true">✦</span>这一步在做什么？</h2><p class="message" id="explanation" aria-live="polite">先把数组不断拆分成左右两半，直到每段只剩一个元素。</p><div class="chips"><span class="chip"><b>时间</b> O(n log n)</span><span class="chip"><b>空间</b> O(n)</span><span class="chip"><b>稳定</b> 否（此实现）</span></div></article>
+            <article class="card code"><h2 class="panel-title"><span class="panel-icon" aria-hidden="true">{ }</span>核心代码<span class="language">Java</span></h2>
+                <ol class="code-list" id="codeList">
+                    <li class="code-line" data-line="1"><span class="kw">if</span> (arr.length &gt; 1) {</li>
+                    <li class="code-line" data-line="2">    int mid = arr.length / 2;</li>
+                    <li class="code-line" data-line="3">    mergeSort(left);</li>
+                    <li class="code-line" data-line="4">    mergeSort(right);</li>
+                    <li class="code-line" data-line="5">    <span class="kw">while</span> (i &lt; left.length &amp;&amp; j &lt; right.length) {</li>
+                    <li class="code-line" data-line="6">        <span class="kw">if</span> (left[i] &lt; right[j]) arr[k++] = left[i++];</li>
+                    <li class="code-line" data-line="7">        <span class="kw">else</span> arr[k++] = right[j++];</li>
+                    <li class="code-line" data-line="8">    }</li>
+                    <li class="code-line" data-line="9">    copyRemainingElements();</li>
+                    <li class="code-line" data-line="10">}</li>
+                </ol><p class="code-note">本例沿用项目 Java 代码的严格小于比较；相等时先取右侧元素。</p>
+            </article>
+        </section>
+        <footer class="footer"><span><strong>小提示：</strong>每个合并区间的左右两部分各自已经有序。</span><span>归并排序 · 升序</span></footer>
+    </main>
+    <script>
+        const barsElement = document.getElementById("bars");
+        const sizeRange = document.getElementById("sizeRange");
+        const speedRange = document.getElementById("speedRange");
+        const playButton = document.getElementById("playButton");
+        const stepButton = document.getElementById("stepButton");
+        const resetButton = document.getElementById("resetButton");
+        const randomButton = document.getElementById("randomButton");
+        let values = makeRandomArray(Number(sizeRange.value));
+        let frames = [];
+        let frameIndex = 0;
+        let timer = null;
+
+        function makeRandomArray(length) {
+            return Array.from({ length }, () => Math.floor(Math.random() * 88) + 12);
+        }
+
+        function buildFrames(source) {
+            const arr = [...source];
+            const result = [];
+            const completedRanges = [];
+            let comparisons = 0;
+            let writes = 0;
+            let merges = 0;
+            function save(kind, message, state = {}) {
+                result.push({ kind, message, values: [...arr], comparisons, writes, merges, completedRanges: completedRanges.map(range => [...range]), ...state });
+            }
+
+            save("start", "先把数组不断拆分成左右两半，直到每段只剩一个元素。", { lo: 0, mid: -1, hi: arr.length - 1, leftIndex: -1, rightIndex: -1, writeIndex: -1 });
+
+            function sort(lo, hi) {
+                if(lo >= hi) return;
+                const mid = Math.floor((lo + hi) / 2);
+                save("split", `把下标 ${lo} 到 ${hi} 的区间拆成 [${lo}, ${mid}] 和 [${mid + 1}, ${hi}]。`, { lo, mid, hi, leftIndex: -1, rightIndex: -1, writeIndex: -1 });
+                sort(lo, mid);
+                sort(mid + 1, hi);
+
+                const left = arr.slice(lo, mid + 1);
+                const right = arr.slice(mid + 1, hi + 1);
+                let i = 0;
+                let j = 0;
+                let k = lo;
+                save("mergeStart", `左右子数组已分别排好序，开始合并下标 ${lo} 到 ${hi}。`, { lo, mid, hi, leftIndex: -1, rightIndex: -1, writeIndex: k });
+
+                while(i < left.length && j < right.length){
+                    const leftIndex = lo + i;
+                    const rightIndex = mid + 1 + j;
+                    const leftValue = left[i];
+                    const rightValue = right[j];
+                    comparisons++;
+                    save("compare", `比较左侧 ${leftValue} 和右侧 ${rightValue}，较小的值先写入。`, { lo, mid, hi, leftIndex, rightIndex, writeIndex: k, leftValue, rightValue });
+                    const writeIndex = k;
+                    let sourceIndex;
+                    let side;
+                    let chosen;
+                    if(leftValue < rightValue){
+                        chosen = left[i++];
+                        sourceIndex = leftIndex;
+                        side = "left";
+                    } else {
+                        chosen = right[j++];
+                        sourceIndex = rightIndex;
+                        side = "right";
+                    }
+                    arr[k++] = chosen;
+                    writes++;
+                    save("write", `把 ${chosen} 写到下标 ${writeIndex}。`, { lo, mid, hi, leftIndex: -1, rightIndex: -1, sourceIndex, writeIndex, chosenValue: chosen, side });
+                }
+
+                while(i < left.length){
+                    const sourceIndex = lo + i;
+                    const chosen = left[i++];
+                    const writeIndex = k;
+                    arr[k++] = chosen;
+                    writes++;
+                    save("remainder", `右侧已用完，把左侧剩余的 ${chosen} 写到下标 ${writeIndex}。`, { lo, mid, hi, leftIndex: sourceIndex, rightIndex: -1, sourceIndex, writeIndex, chosenValue: chosen, side: "left" });
+                }
+                while(j < right.length){
+                    const sourceIndex = mid + 1 + j;
+                    const chosen = right[j++];
+                    const writeIndex = k;
+                    arr[k++] = chosen;
+                    writes++;
+                    save("remainder", `左侧已用完，把右侧剩余的 ${chosen} 写到下标 ${writeIndex}。`, { lo, mid, hi, leftIndex: -1, rightIndex: sourceIndex, sourceIndex, writeIndex, chosenValue: chosen, side: "right" });
+                }
+
+                completedRanges.push([lo, hi]);
+                merges++;
+                save("merged", `下标 ${lo} 到 ${hi} 的区间已合并完成。`, { lo, mid, hi, leftIndex: -1, rightIndex: -1, writeIndex: -1 });
+            }
+
+            sort(0, arr.length - 1);
+            save("done", "排序完成！所有子数组已经合并成一个有序数组。", { lo: 0, mid: -1, hi: arr.length - 1, leftIndex: -1, rightIndex: -1, writeIndex: -1 });
+            return result;
+        }
+
+        function frameLine(frame) {
+            if(frame.kind === "split") return 2;
+            if(frame.kind === "compare") return 6;
+            if(frame.kind === "write") return frame.side === "left" ? 6 : 7;
+            if(frame.kind === "remainder") return 9;
+            if(frame.kind === "merged" || frame.kind === "done") return 10;
+            if(frame.kind === "start") return 1;
+            return 5;
+        }
+
+        function stateLabel(kind) {
+            return ({ start:"准备开始", split:"拆分区间", mergeStart:"开始合并", compare:"比较两侧元素", write:"写入元素", remainder:"复制剩余元素", merged:"区间合并完成", done:"排序完成" })[kind] || "演示中";
+        }
+
+        function barClass(frame, index) {
+            if(frame.kind === "compare" && (index === frame.leftIndex || index === frame.rightIndex)) return "current";
+            if((frame.kind === "write" || frame.kind === "remainder") && index === frame.writeIndex) return "write";
+            if((frame.kind === "write" || frame.kind === "remainder") && index === frame.sourceIndex) return "source";
+            if(frame.writeIndex >= 0 && index >= frame.lo && index < frame.writeIndex) return "sorted";
+            if(frame.completedRanges.some(([start, end]) => index >= start && index <= end)) return "sorted";
+            return "";
+        }
+
+        function focusText(frame) {
+            if(frame.kind === "compare") return `L ${frame.leftValue} : R ${frame.rightValue}`;
+            if(frame.kind === "write" || frame.kind === "remainder") return `${frame.chosenValue} → ${frame.writeIndex}`;
+            return "—";
+        }
+
+        function visibleValue(frame, index, value) {
+            if(frame.kind === "compare"){
+                if(index === frame.leftIndex) return frame.leftValue;
+                if(index === frame.rightIndex) return frame.rightValue;
+            }
+            if((frame.kind === "write" || frame.kind === "remainder") && index === frame.sourceIndex) return frame.chosenValue;
+            return value;
+        }
+
+        function render() {
+            const frame = frames[frameIndex];
+            if(!frame) return;
+            const maxValue = Math.max(...frame.values, 1);
+            barsElement.innerHTML = "";
+            frame.values.forEach((value, index) => {
+                const column = document.createElement("div");
+                column.className = "column";
+                const label = document.createElement("span");
+                label.className = "value";
+                const shownValue = visibleValue(frame, index, value);
+                label.textContent = shownValue;
+                const bar = document.createElement("div");
+                bar.className = `bar ${barClass(frame, index)}`.trim();
+                bar.style.height = `${Math.max(13, (shownValue / maxValue) * 190)}px`;
+                bar.setAttribute("aria-label", `index ${index}: ${shownValue}`);
+                const indexLabel = document.createElement("span");
+                indexLabel.className = "index";
+                indexLabel.textContent = index;
+                column.append(label, bar, indexLabel);
+                barsElement.appendChild(column);
+            });
+
+            document.getElementById("stateText").textContent = stateLabel(frame.kind);
+            document.getElementById("focusValue").textContent = focusText(frame);
+            document.getElementById("focusLabel").textContent = frame.kind === "compare" ? "左右子数组的当前元素" : "写入结果数组";
+            document.getElementById("focusHint").textContent = frame.writeIndex >= 0 ? `当前合并区间 ${frame.lo}–${frame.hi} · 目标下标 ${frame.writeIndex}` : (frame.lo >= 0 ? `当前处理区间 ${frame.lo}–${frame.hi}` : "拆分后分别排序，再从小到大合并");
+            document.getElementById("explanation").textContent = frame.message;
+            document.getElementById("comparisonCount").textContent = frame.comparisons;
+            document.getElementById("writeCount").textContent = frame.writes;
+            document.getElementById("mergeCount").textContent = frame.merges;
+            document.getElementById("progressText").textContent = `${frameIndex} / ${frames.length - 1}`;
+            const percent = frames.length <= 1 ? 100 : frameIndex / (frames.length - 1) * 100;
+            document.getElementById("progressFill").style.width = `${percent}%`;
+            document.querySelector("[role='progressbar']").setAttribute("aria-valuenow", Math.round(percent));
+            document.querySelectorAll(".code-line").forEach(line => line.classList.toggle("active", Number(line.dataset.line) === frameLine(frame)));
+            const complete = frameIndex >= frames.length - 1;
+            stepButton.disabled = complete || timer !== null;
+            playButton.disabled = complete;
+            document.getElementById("playIcon").textContent = timer === null ? "▶" : "Ⅱ";
+            document.getElementById("playText").textContent = timer === null ? "开始演示" : "暂停演示";
+        }
+
+        function pause() { if(timer !== null){ window.clearInterval(timer); timer = null; } }
+        function resetTrace() { pause(); frames = buildFrames(values); frameIndex = 0; render(); }
+        function stepForward() { if(frameIndex < frames.length - 1){ frameIndex++; render(); } }
+        function intervalDuration() { return Math.max(250, 1250 - (Number(speedRange.value) - 1) * 240); }
+        function play() {
+            if(timer !== null){ pause(); render(); return; }
+            if(frameIndex >= frames.length - 1) return;
+            timer = window.setInterval(() => {
+                if(frameIndex >= frames.length - 1){ pause(); render(); return; }
+                stepForward();
+                if(frameIndex >= frames.length - 1){ pause(); render(); }
+            }, intervalDuration());
+            render();
+        }
+
+        playButton.addEventListener("click", play);
+        stepButton.addEventListener("click", stepForward);
+        resetButton.addEventListener("click", resetTrace);
+        randomButton.addEventListener("click", () => { values = makeRandomArray(Number(sizeRange.value)); resetTrace(); });
+        sizeRange.addEventListener("input", () => { document.getElementById("sizeValue").textContent = `${sizeRange.value} 个`; values = makeRandomArray(Number(sizeRange.value)); resetTrace(); });
+        speedRange.addEventListener("input", () => { document.getElementById("speedValue").textContent = `${speedRange.value}×`; if(timer !== null){ pause(); play(); } });
+        resetTrace();
+    </script>
+</body>
+</html>
