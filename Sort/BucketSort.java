@@ -51,7 +51,7 @@ public class BucketSort{
 
     // 测试桶排序
     public static void main(String[] args){
-        int[] arr = new int[] {12, 17, 7, 9, 156, 89};
+        int[] arr = new int[] {12, 17, 7, 9, 89};
         bucketSort(arr);
         System.out.println(Arrays.toString(arr));
     }
