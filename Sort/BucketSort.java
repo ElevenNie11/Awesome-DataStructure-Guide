@@ -20,7 +20,7 @@ public class BucketSort{
             bucketCounts[bucketIndex]++;
         }
         
-        // 创建数组：盛放数组中的元素
+        // 创建数组：初始化每个桶
         int[][] buckets = new int[bucketCount][];
         for(int i = 0; i < bucketCount; i++){
             buckets[i] = new int[bucketCounts[i]];
