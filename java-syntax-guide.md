@@ -232,3 +232,17 @@ List<String> list = new ArrayList<>();
 - `Arrays.toString(arr)`：把数组中的元素转换成字符串：例如 {1, 2, 3} 会变成 "[1, 2, 3]"
 - 使用`Arrays.toString`需要在文件开头导入**Arrays**：`import java.util.Arrays;`
 - 如果直接写`System.out.println(arr);`，不会显示数组元素，而会显示类似 [I@...  的标识
+
+---
+
+### `List<List<Integer>> buckets = new ArrayList<>();` 是什么意思？
+这行Java代码声明并创建了一个“装着多个整数列表的列表”，可以从里往外看：
+- `Integer`：整数对象类型
+- `List<Integer>`：一个装着整数的列表，相当于一个桶
+- `List<List<Integer>>`：一个装着多个桶的列表
+- `new ArrayList<>()`：创建外层列表；`<>`表示Java根据左边的类型自动推断类型
+在桶排序里，每个内层列表就是一个桶，例如：
+````java
+buckets.add(new ArrayList<>()); // 新建一个桶
+buckets.get(0).add(5);          // 把 5 放进第一个桶
+````
