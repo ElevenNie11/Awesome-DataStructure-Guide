@@ -1,0 +1,810 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f6f7fb">
+    <title>插入排序 · 可视化演示</title>
+    <style>
+        :root {
+            color-scheme: light;
+            --ink: #182033;
+            --muted: #798196;
+            --line: #e8eaf1;
+            --paper: #ffffff;
+            --canvas: #f5f6fa;
+            --violet: #7359e8;
+            --violet-dark: #5c43d0;
+            --mint: #37b89a;
+            --amber: #f0a64a;
+            --blue: #55a8d8;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background:
+                radial-gradient(ellipse at 13% 0%, rgba(128, 107, 239, .09), transparent 34rem),
+                var(--canvas);
+            color: var(--ink);
+            font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+        }
+
+        button, input { font: inherit; }
+
+        .page-shell {
+            width: min(1220px, calc(100% - 48px));
+            margin: 0 auto;
+            padding: 34px 0 44px;
+        }
+
+        .topline {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 34px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            color: #3c4358;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: .02em;
+        }
+
+        .brand-mark {
+            display: grid;
+            width: 30px;
+            height: 30px;
+            place-items: center;
+            border-radius: 10px;
+            background: #ece8ff;
+            color: var(--violet);
+            font-size: 17px;
+        }
+
+        .topic-pill {
+            padding: 8px 12px;
+            border: 1px solid #e7e4f5;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, .72);
+            color: #706b86;
+            font-size: 12px;
+            font-weight: 650;
+        }
+
+        .intro { margin-bottom: 25px; }
+
+        .eyebrow {
+            margin: 0 0 9px;
+            color: var(--violet);
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: .13em;
+            text-transform: uppercase;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: clamp(29px, 4vw, 42px);
+            letter-spacing: -.045em;
+            line-height: 1.15;
+        }
+
+        .subtitle {
+            margin: 12px 0 0;
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.75;
+        }
+
+        .workspace {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 300px;
+            gap: 17px;
+            align-items: stretch;
+        }
+
+        .card {
+            border: 1px solid rgba(229, 231, 239, .9);
+            border-radius: 18px;
+            background: var(--paper);
+            box-shadow: 0 9px 28px rgba(32, 39, 64, .045);
+        }
+
+        .visual-card { min-width: 0; padding: 22px 23px 19px; }
+
+        .section-heading {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .section-heading h2 {
+            margin: 0;
+            font-size: 15px;
+            font-weight: 750;
+            letter-spacing: -.01em;
+        }
+
+        .section-heading p {
+            margin: 5px 0 0;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .state-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            flex: 0 0 auto;
+            padding: 7px 10px;
+            border-radius: 999px;
+            background: #f2efff;
+            color: var(--violet-dark);
+            font-size: 11px;
+            font-weight: 750;
+        }
+
+        .state-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+        .chart-stage {
+            position: relative;
+            min-height: 302px;
+            margin-top: 21px;
+            padding: 19px 15px 26px;
+            overflow: hidden;
+            border: 1px solid #eef0f5;
+            border-radius: 14px;
+            background:
+                linear-gradient(to bottom, transparent 24%, #edf0f5 24.3%, transparent 24.8%),
+                linear-gradient(to bottom, transparent 49%, #edf0f5 49.3%, transparent 49.8%),
+                linear-gradient(to bottom, transparent 74%, #edf0f5 74.3%, transparent 74.8%),
+                #fbfcfe;
+        }
+
+        .bars {
+            display: flex;
+            height: 255px;
+            align-items: flex-end;
+            justify-content: center;
+            gap: clamp(5px, 1.1vw, 13px);
+        }
+
+        .bar-column {
+            position: relative;
+            display: flex;
+            width: min(58px, 8%);
+            min-width: 24px;
+            height: 100%;
+            flex: 1 1 0;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+        }
+
+        .bar-value {
+            margin-bottom: 7px;
+            color: #5f687a;
+            font-size: 11px;
+            font-weight: 750;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .bar {
+            position: relative;
+            width: 100%;
+            min-height: 16px;
+            border: 1px solid #d8dce7;
+            border-bottom: 0;
+            border-radius: 8px 8px 2px 2px;
+            background: linear-gradient(180deg, #dfe3ec, #cdd3e0);
+            transition: height .28s ease, background .25s ease, border-color .25s ease, opacity .25s ease;
+        }
+
+        .bar.sorted {
+            border-color: #42b79c;
+            background: linear-gradient(180deg, #77d7bf, #42b79c);
+        }
+
+        .bar.comparing {
+            border-color: #e9a043;
+            background: linear-gradient(180deg, #ffd18c, #f2aa4b);
+            box-shadow: 0 0 0 3px rgba(242, 170, 75, .13);
+        }
+
+        .bar.moving {
+            border-color: #5da9d0;
+            background: linear-gradient(180deg, #a4dcf4, #66b5dc);
+        }
+
+        .bar.key-source {
+            border-color: #8a75eb;
+            background: linear-gradient(180deg, #b3a6ff, #826ee8);
+        }
+
+        .bar.hole {
+            min-height: 28px;
+            border: 2px dashed #a599ee;
+            border-bottom: 2px dashed #a599ee;
+            border-radius: 7px 7px 3px 3px;
+            background: rgba(130, 110, 232, .055);
+        }
+
+        .bar-index {
+            position: absolute;
+            bottom: -21px;
+            color: #a0a6b4;
+            font-size: 10px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .axis-label {
+            position: absolute;
+            right: 11px;
+            bottom: 8px;
+            color: #adb2bf;
+            font-size: 9px;
+            letter-spacing: .05em;
+            text-transform: uppercase;
+        }
+
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px 17px;
+            margin-top: 17px;
+        }
+
+        .legend-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: #737b8d;
+            font-size: 11px;
+        }
+
+        .legend-swatch {
+            width: 9px;
+            height: 9px;
+            border-radius: 3px;
+            background: #d3d8e3;
+        }
+        .legend-swatch.sorted { background: var(--mint); }
+        .legend-swatch.compare { background: var(--amber); }
+        .legend-swatch.moving { background: var(--blue); }
+        .legend-swatch.hole { border: 1px dashed #8a75eb; background: #f2efff; }
+
+        .key-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-top: 20px;
+            padding: 12px 14px;
+            border: 1px solid #eeeafc;
+            border-radius: 12px;
+            background: #faf9ff;
+        }
+
+        .key-copy { color: #77728b; font-size: 11px; line-height: 1.55; }
+        .key-copy strong { display: block; color: #3c3655; font-size: 12px; }
+        .key-value {
+            display: grid;
+            min-width: 40px;
+            height: 36px;
+            padding: 0 10px;
+            place-items: center;
+            border: 1px solid #dfd8ff;
+            border-radius: 10px;
+            background: #fff;
+            color: var(--violet-dark);
+            font-size: 16px;
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .control-card { padding: 21px 19px; }
+        .control-card h2 { margin: 0; font-size: 15px; }
+        .control-note { margin: 6px 0 19px; color: var(--muted); font-size: 11px; line-height: 1.6; }
+
+        .button-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+        .button {
+            display: inline-flex;
+            min-height: 39px;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 0 12px;
+            border: 1px solid #e5e7ef;
+            border-radius: 10px;
+            background: #fff;
+            color: #4d5669;
+            cursor: pointer;
+            font-size: 11px;
+            font-weight: 720;
+            transition: transform .15s ease, background .15s ease, border-color .15s ease, box-shadow .15s ease;
+        }
+
+        .button:hover:not(:disabled) { transform: translateY(-1px); border-color: #cbc4f5; box-shadow: 0 4px 12px rgba(59, 48, 120, .08); }
+        .button:focus-visible, input:focus-visible { outline: 3px solid rgba(115, 89, 232, .25); outline-offset: 2px; }
+        .button:disabled { cursor: not-allowed; opacity: .42; }
+        .button.primary { grid-column: 1 / -1; min-height: 43px; border-color: var(--violet); background: var(--violet); color: #fff; }
+        .button.primary:hover:not(:disabled) { border-color: var(--violet-dark); background: var(--violet-dark); }
+        .button .icon { font-size: 14px; line-height: 1; }
+
+        .divider { height: 1px; margin: 20px 0 17px; background: var(--line); }
+
+        .setting { margin-top: 15px; }
+        .setting-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 9px; }
+        .setting-head label { color: #626b7e; font-size: 11px; font-weight: 700; }
+        .setting-value { color: var(--violet-dark); font-size: 11px; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+        input[type="range"] {
+            width: 100%;
+            height: 4px;
+            margin: 5px 0;
+            appearance: none;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #a99bf2 0%, #e8e5f6 0%);
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            width: 14px;
+            height: 14px;
+            appearance: none;
+            border: 2px solid #fff;
+            border-radius: 50%;
+            background: var(--violet);
+            box-shadow: 0 1px 4px rgba(44, 34, 98, .28);
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 11px;
+            height: 11px;
+            border: 2px solid #fff;
+            border-radius: 50%;
+            background: var(--violet);
+            box-shadow: 0 1px 4px rgba(44, 34, 98, .28);
+        }
+
+        .range-labels { display: flex; justify-content: space-between; margin-top: 5px; color: #a1a7b4; font-size: 9px; }
+
+        .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+        .metric {
+            min-width: 0;
+            padding: 10px 8px 9px;
+            border: 1px solid #eef0f5;
+            border-radius: 10px;
+            background: #fbfcfe;
+        }
+        .metric-value { color: #30394d; font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; }
+        .metric-label { margin-top: 4px; color: #9299a8; font-size: 9px; white-space: nowrap; }
+
+        .progress-head { display: flex; align-items: center; justify-content: space-between; margin: 20px 0 8px; color: #767e90; font-size: 10px; }
+        .progress-head strong { color: #565f72; font-variant-numeric: tabular-nums; }
+        .progress-track { height: 5px; overflow: hidden; border-radius: 999px; background: #eeeef5; }
+        .progress-fill { width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #9a87f2, var(--violet)); transition: width .2s ease; }
+
+        .explain-card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, .9fr); gap: 17px; margin-top: 17px; }
+        .explain-panel, .code-panel { padding: 20px 22px; }
+        .panel-title { display: flex; align-items: center; gap: 8px; margin: 0 0 13px; font-size: 13px; font-weight: 760; }
+        .panel-icon { display: grid; width: 24px; height: 24px; place-items: center; border-radius: 8px; background: #f0edff; color: var(--violet); font-size: 12px; }
+        .explanation { min-height: 42px; margin: 0; color: #697286; font-size: 12px; line-height: 1.75; }
+        .idea-row { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 15px; }
+        .idea-chip { padding: 6px 9px; border: 1px solid #edf0f5; border-radius: 999px; color: #737b8b; font-size: 10px; }
+        .idea-chip b { color: #485166; font-weight: 750; }
+
+        .code-panel { background: #202336; color: #edf0fa; }
+        .code-panel .panel-title { color: #f1f2fa; }
+        .code-panel .panel-icon { background: rgba(156, 139, 255, .15); color: #bcb0ff; }
+        .code-label { margin-left: auto; color: #969db3; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 9px; font-weight: 500; }
+        .code-list { display: grid; gap: 3px; margin: 0; padding: 0; list-style: none; }
+        .code-line {
+            min-height: 21px;
+            padding: 3px 8px;
+            border-left: 2px solid transparent;
+            border-radius: 4px;
+            color: #c5cad9;
+            font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+            font-size: 10px;
+            line-height: 1.5;
+            white-space: pre;
+            transition: background .18s ease, color .18s ease;
+        }
+        .code-line.active { border-left-color: #a899ff; background: rgba(148, 128, 255, .13); color: #fff; }
+        .code-keyword { color: #c3a6ff; }
+        .code-var { color: #92d5d0; }
+        .code-comment { margin: 9px 0 0; color: #9aa1b5; font-size: 10px; line-height: 1.6; }
+
+        .footer-note { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-top: 17px; padding: 0 4px; color: #9299a8; font-size: 10px; }
+        .footer-note strong { color: #747c8f; font-weight: 700; }
+
+        @media (max-width: 900px) {
+            .workspace { grid-template-columns: minmax(0, 1fr) 270px; }
+            .explain-card { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 700px) {
+            .page-shell { width: min(100% - 28px, 560px); padding-top: 22px; }
+            .topline { margin-bottom: 28px; }
+            .workspace { grid-template-columns: 1fr; }
+            .control-card { order: -1; }
+            .control-card .button-row { grid-template-columns: 1.2fr 1fr 1fr; }
+            .button.primary { grid-column: auto; }
+            .control-card .divider, .control-card .setting { display: none; }
+            .control-note { margin-bottom: 12px; }
+            .chart-stage { min-height: 250px; padding-right: 9px; padding-left: 9px; }
+            .bars { height: 205px; gap: 5px; }
+            .bar-column { min-width: 18px; }
+            .bar-value { font-size: 9px; }
+            .visual-card { padding: 17px 14px 15px; }
+            .explain-panel, .code-panel { padding: 17px 15px; }
+            .footer-note { align-items: flex-start; flex-direction: column; gap: 5px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+        }
+    </style>
+</head>
+<body>
+    <main class="page-shell">
+        <div class="topline">
+            <div class="brand"><span class="brand-mark" aria-hidden="true">↗</span><span>算法实验室</span></div>
+            <span class="topic-pill">排序 · 01</span>
+        </div>
+
+        <header class="intro">
+            <p class="eyebrow">SORTING VISUALIZER</p>
+            <h1>插入排序</h1>
+            <p class="subtitle">像整理手中的扑克牌一样，把每个数字插入到已排好序的位置。</p>
+        </header>
+
+        <section class="workspace" aria-label="插入排序可视化演示">
+            <article class="card visual-card">
+                <div class="section-heading">
+                    <div>
+                        <h2>数组状态</h2>
+                        <p>观察当前元素如何向左移动并找到位置</p>
+                    </div>
+                    <span class="state-badge" id="stateBadge"><span class="state-dot"></span><span id="stateText">准备开始</span></span>
+                </div>
+
+                <div class="chart-stage" role="img" aria-label="插入排序数组柱状图">
+                    <div class="bars" id="bars"></div>
+                    <span class="axis-label">数组下标</span>
+                </div>
+
+                <div class="legend" aria-label="颜色说明">
+                    <span class="legend-item"><span class="legend-swatch sorted"></span>已排序</span>
+                    <span class="legend-item"><span class="legend-swatch"></span>未排序</span>
+                    <span class="legend-item"><span class="legend-swatch compare"></span>正在比较</span>
+                    <span class="legend-item"><span class="legend-swatch moving"></span>向右移动</span>
+                    <span class="legend-item"><span class="legend-swatch hole"></span>待插入位置</span>
+                </div>
+
+                <div class="key-row">
+                    <div class="key-copy"><strong>当前待插入元素 · key</strong><span id="keyHint">每轮从未排序部分取出一个元素</span></div>
+                    <div class="key-value" id="keyValue" aria-live="polite">—</div>
+                </div>
+            </article>
+
+            <aside class="card control-card" aria-label="演示控制">
+                <h2>演示控制</h2>
+                <p class="control-note">可以自动播放，也可以逐步查看每一次比较与移动。</p>
+
+                <div class="button-row">
+                    <button class="button primary" id="playButton" type="button"><span class="icon" id="playIcon">▶</span><span id="playText">开始演示</span></button>
+                    <button class="button" id="stepButton" type="button"><span class="icon">⏭</span>单步</button>
+                    <button class="button" id="resetButton" type="button"><span class="icon">↺</span>重置</button>
+                    <button class="button" id="randomButton" type="button"><span class="icon">⤨</span>随机数组</button>
+                </div>
+
+                <div class="divider"></div>
+
+                <div class="setting">
+                    <div class="setting-head"><label for="sizeRange">数组长度</label><span class="setting-value" id="sizeValue">10 个</span></div>
+                    <input id="sizeRange" type="range" min="6" max="16" value="10" aria-label="数组长度">
+                    <div class="range-labels"><span>6 个</span><span>16 个</span></div>
+                </div>
+
+                <div class="setting">
+                    <div class="setting-head"><label for="speedRange">播放速度</label><span class="setting-value" id="speedValue">1×</span></div>
+                    <input id="speedRange" type="range" min="1" max="5" value="1" aria-label="播放速度">
+                    <div class="range-labels"><span>慢</span><span>快</span></div>
+                </div>
+
+                <div class="divider"></div>
+
+                <div class="metrics" aria-label="排序统计">
+                    <div class="metric"><div class="metric-value" id="comparisonCount">0</div><div class="metric-label">比较次数</div></div>
+                    <div class="metric"><div class="metric-value" id="shiftCount">0</div><div class="metric-label">移动次数</div></div>
+                    <div class="metric"><div class="metric-value" id="passCount">0</div><div class="metric-label">已完成轮次</div></div>
+                </div>
+
+                <div class="progress-head"><span>演示进度</span><strong id="progressText">0 / 0</strong></div>
+                <div class="progress-track" role="progressbar" aria-label="演示进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="progress-fill" id="progressFill"></div></div>
+            </aside>
+        </section>
+
+        <section class="explain-card" aria-label="算法说明与代码">
+            <article class="card explain-panel">
+                <h2 class="panel-title"><span class="panel-icon" aria-hidden="true">✦</span>这一步在做什么？</h2>
+                <p class="explanation" id="explanation" aria-live="polite">先把第一个元素视为已排序，然后从第二个元素开始，依次向左比较并插入。</p>
+                <div class="idea-row">
+                    <span class="idea-chip"><b>时间</b> 平均 O(n²)</span>
+                    <span class="idea-chip"><b>空间</b> O(1)</span>
+                    <span class="idea-chip"><b>稳定</b> 是</span>
+                </div>
+            </article>
+
+            <article class="card code-panel">
+                <h2 class="panel-title"><span class="panel-icon" aria-hidden="true">{ }</span>核心代码<span class="code-label">Java</span></h2>
+                <ol class="code-list" id="codeList">
+                    <li class="code-line" data-line="1"><span class="code-keyword">for</span> (int i = 1; i &lt; arr.length; i++) {</li>
+                    <li class="code-line" data-line="2">    int key = arr[i];</li>
+                    <li class="code-line" data-line="3">    int j = i - 1;</li>
+                    <li class="code-line" data-line="4">    <span class="code-keyword">while</span> (j &gt;= 0 &amp;&amp; arr[j] &gt; key) {</li>
+                    <li class="code-line" data-line="5">        arr[j + 1] = arr[j];</li>
+                    <li class="code-line" data-line="6">        j--;</li>
+                    <li class="code-line" data-line="7">    }</li>
+                    <li class="code-line" data-line="8">    arr[j + 1] = key;</li>
+                    <li class="code-line" data-line="9">}</li>
+                </ol>
+                <p class="code-comment">每轮把 key 插入到左侧有序区间中，较大的元素依次向右移动。</p>
+            </article>
+        </section>
+
+        <footer class="footer-note">
+            <span><strong>小提示：</strong>点击「单步」可以仔细观察 key 与左侧元素的比较过程。</span>
+            <span>插入排序 · 升序</span>
+        </footer>
+    </main>
+
+    <script>
+        const barsElement = document.getElementById("bars");
+        const sizeRange = document.getElementById("sizeRange");
+        const speedRange = document.getElementById("speedRange");
+        const playButton = document.getElementById("playButton");
+        const stepButton = document.getElementById("stepButton");
+        const resetButton = document.getElementById("resetButton");
+        const randomButton = document.getElementById("randomButton");
+
+        let values = makeRandomArray(Number(sizeRange.value));
+        let frames = [];
+        let frameIndex = 0;
+        let timer = null;
+
+        function makeRandomArray(length) {
+            return Array.from({ length }, () => Math.floor(Math.random() * 88) + 12);
+        }
+
+        function buildFrames(source) {
+            const arr = [...source];
+            const result = [];
+            let comparisons = 0;
+            let shifts = 0;
+
+            function save(kind, message, state = {}) {
+                result.push({
+                    kind,
+                    message,
+                    values: [...arr],
+                    comparisons,
+                    shifts,
+                    ...state
+                });
+            }
+
+            save("start", "先把第一个元素视为已排序，然后从第二个元素开始，依次向左比较并插入。", {
+                i: 1, key: null, holeIndex: -1, compareIndex: -1, sortedThrough: 1
+            });
+
+            for(let i = 1; i < arr.length; i++){
+                const key = arr[i];
+                let j = i - 1;
+                let holeIndex = i;
+
+                save("pick", `取出下标 ${i} 的元素 ${key} 作为 key，左侧区间已经有序。`, {
+                    i, key, holeIndex, compareIndex: -1, sortedThrough: i
+                });
+
+                while(j >= 0){
+                    comparisons++;
+                    if(arr[j] > key){
+                        save("compare", `比较 ${arr[j]} 和 key ${key}：左侧元素更大，需要向右移动。`, {
+                            i, key, holeIndex, compareIndex: j, sortedThrough: i
+                        });
+
+                        arr[j + 1] = arr[j];
+                        shifts++;
+                        holeIndex = j;
+                        save("shift", `把 ${arr[j]} 向右移动一格，为 key ${key} 腾出位置。`, {
+                            i, key, holeIndex, compareIndex: -1, sortedThrough: i
+                        });
+                        j--;
+                    } else {
+                        save("compare", `比较 ${arr[j]} 和 key ${key}：左侧元素更小或相等，找到了插入位置。`, {
+                            i, key, holeIndex, compareIndex: j, sortedThrough: i
+                        });
+                        break;
+                    }
+                }
+
+                arr[j + 1] = key;
+                save("placed", `把 key ${key} 放到下标 ${j + 1}，前 ${i + 1} 个元素现在有序。`, {
+                    i, key: null, holeIndex: -1, compareIndex: -1, sortedThrough: i + 1
+                });
+            }
+
+            save("done", "排序完成！所有元素都已从小到大排列。", {
+                i: arr.length, key: null, holeIndex: -1, compareIndex: -1, sortedThrough: arr.length
+            });
+            return result;
+        }
+
+        function frameLine(kind) {
+            if(kind === "pick") return 2;
+            if(kind === "compare") return 4;
+            if(kind === "shift") return 5;
+            if(kind === "placed") return 8;
+            if(kind === "done") return 9;
+            return 1;
+        }
+
+        function stateLabel(kind) {
+            const labels = {
+                start: "准备开始",
+                pick: "取出 key",
+                compare: "比较元素",
+                shift: "向右移动",
+                placed: "插入完成",
+                done: "排序完成"
+            };
+            return labels[kind] || "演示中";
+        }
+
+        function barClass(frame, index) {
+            if(frame.holeIndex === index) return "hole";
+            if(frame.kind === "compare" && frame.compareIndex === index) return "comparing";
+            if(frame.key !== null && frame.kind === "shift" && index > frame.holeIndex && index <= frame.i) return "moving";
+            if(frame.key !== null && index < frame.i) return "sorted";
+            if(index < frame.sortedThrough) return "sorted";
+            return "";
+        }
+
+        function render() {
+            const frame = frames[frameIndex];
+            if(!frame) return;
+
+            const maxValue = Math.max(...frame.values, 1);
+            barsElement.innerHTML = "";
+            frame.values.forEach((value, index) => {
+                const column = document.createElement("div");
+                column.className = "bar-column";
+                const valueLabel = document.createElement("span");
+                valueLabel.className = "bar-value";
+                valueLabel.textContent = frame.holeIndex === index ? "" : value;
+                const bar = document.createElement("div");
+                bar.className = `bar ${barClass(frame, index)}`.trim();
+                bar.style.height = `${Math.max(13, (value / maxValue) * 190)}px`;
+                bar.setAttribute("aria-label", frame.holeIndex === index ? `下标 ${index}：待插入位置` : `下标 ${index}：${value}`);
+                const indexLabel = document.createElement("span");
+                indexLabel.className = "bar-index";
+                indexLabel.textContent = index;
+                column.append(valueLabel, bar, indexLabel);
+                barsElement.appendChild(column);
+            });
+
+            document.getElementById("stateText").textContent = stateLabel(frame.kind);
+            document.getElementById("keyValue").textContent = frame.key === null ? "—" : frame.key;
+            document.getElementById("keyHint").textContent = frame.key === null
+                ? (frame.kind === "done" ? "数组已经全部排好序" : "每轮从未排序部分取出一个元素")
+                : `从下标 ${frame.i} 取出，向左寻找插入位置`;
+            document.getElementById("explanation").textContent = frame.message;
+            document.getElementById("comparisonCount").textContent = frame.comparisons;
+            document.getElementById("shiftCount").textContent = frame.shifts;
+            document.getElementById("passCount").textContent = frame.kind === "done" ? values.length - 1 : Math.max(0, Math.min(frame.i - (frame.kind === "placed" ? 0 : 1), values.length - 1));
+            document.getElementById("progressText").textContent = `${frameIndex} / ${frames.length - 1}`;
+            const percent = frames.length <= 1 ? 100 : (frameIndex / (frames.length - 1)) * 100;
+            document.getElementById("progressFill").style.width = `${percent}%`;
+            const progress = document.querySelector("[role='progressbar']");
+            progress.setAttribute("aria-valuenow", Math.round(percent));
+
+            document.querySelectorAll(".code-line").forEach(line => {
+                line.classList.toggle("active", Number(line.dataset.line) === frameLine(frame.kind));
+            });
+
+            const complete = frameIndex >= frames.length - 1;
+            stepButton.disabled = complete || timer !== null;
+            playButton.disabled = complete;
+            document.getElementById("playIcon").textContent = timer === null ? "▶" : "Ⅱ";
+            document.getElementById("playText").textContent = timer === null ? "开始演示" : "暂停演示";
+        }
+
+        function resetTrace() {
+            pause();
+            frames = buildFrames(values);
+            frameIndex = 0;
+            render();
+        }
+
+        function pause() {
+            if(timer !== null){
+                window.clearInterval(timer);
+                timer = null;
+            }
+        }
+
+        function stepForward() {
+            if(frameIndex < frames.length - 1){
+                frameIndex++;
+                render();
+            }
+        }
+
+        function intervalDuration() {
+            return Math.max(250, 1250 - (Number(speedRange.value) - 1) * 240);
+        }
+
+        function play() {
+            if(timer !== null){
+                pause();
+                render();
+                return;
+            }
+            if(frameIndex >= frames.length - 1) return;
+            timer = window.setInterval(() => {
+                if(frameIndex >= frames.length - 1){
+                    pause();
+                    render();
+                    return;
+                }
+                stepForward();
+                if(frameIndex >= frames.length - 1){
+                    pause();
+                    render();
+                }
+            }, intervalDuration());
+            render();
+        }
+
+        playButton.addEventListener("click", play);
+        stepButton.addEventListener("click", stepForward);
+        resetButton.addEventListener("click", resetTrace);
+        randomButton.addEventListener("click", () => {
+            values = makeRandomArray(Number(sizeRange.value));
+            resetTrace();
+        });
+
+        sizeRange.addEventListener("input", () => {
+            document.getElementById("sizeValue").textContent = `${sizeRange.value} 个`;
+            values = makeRandomArray(Number(sizeRange.value));
+            resetTrace();
+        });
+
+        speedRange.addEventListener("input", () => {
+            const speed = Number(speedRange.value);
+            document.getElementById("speedValue").textContent = `${speed}×`;
+            if(timer !== null){
+                pause();
+                play();
+            }
+        });
+
+        resetTrace();
+    </script>
+</body>
+</html>
