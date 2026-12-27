@@ -4,18 +4,19 @@ package Search.BalancedBinaryTree.AVLTree;
 // @Date: 2026-11-16
 // @Content: AVL Tree-Search
 
-class TreeNode{
-    int value;
-    int height;                   // 在本程序的【查找逻辑中是用不上树高的】（只不过在AVL树的概念中涉及到树高和平衡因子，故在此处加上）
-    TreeNode left;
-    TreeNode right;
-    TreeNode(int value){
-        this.value = value;
-        this.height = 1;         // 树的高度TreeHeight默认为1
-    }
-}
-
 public class AVLTree_Search {
+    // 静态类
+    static class TreeNode{
+        int value;
+        int height;                   // 在本程序的【查找逻辑中是用不上树高的】（只不过在AVL树的概念中涉及到树高和平衡因子，故在此处加上）
+        TreeNode left;
+        TreeNode right;
+        TreeNode(int value){
+            this.value = value;
+            this.height = 1;         // 树的高度TreeHeight默认为1
+        }
+    }
+
     public static TreeNode searchRecursion(TreeNode root, int target){
         if(root == null){
             return null;
