@@ -4,17 +4,6 @@ package Search.BinarySearchTree;
 // @Date: 2026-11-16
 // @Content: BST-Insert Operation
 
-class TreeNode{
-    int value;
-    TreeNode left;
-    TreeNode right;
-    TreeNode(int value){
-        this.value = value;
-        this.left = null;
-        this.right = null;
-    }
-}
-
 // 递归删除操作：删除二叉搜索树中的目标值，返回删除后的根节点
 // 假设树中不存放重复值
 public class BST_Delete {

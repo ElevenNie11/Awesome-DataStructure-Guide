@@ -1,16 +1,5 @@
 package Search.BinarySearchTree;
 
-class TreeNode{
-    int value;
-    TreeNode left;
-    TreeNode right;
-    TreeNode(int value){
-        this.value = value;
-        this.left = null;
-        this.right = null;
-    }
-}
-
 public class BST_Search {
     // 【查找方式01】：循环迭代iteration
     // 在二叉查找树中查找目标值，找到则返回对应节点，未找到则返回null

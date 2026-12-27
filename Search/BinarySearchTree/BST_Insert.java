@@ -4,17 +4,7 @@ package Search.BinarySearchTree;
 // @Date: 2026-11-16
 // @Content: BST-Insert Operation
 // 【须知】
-// @本程序复用了同一级目录中的【BST_Search.java】public类：TreeNode
-class TreeNode{
-    int value;
-    TreeNode left;
-    TreeNode right;
-    TreeNode(int value){
-        this.value = value;
-        this.left = null;
-        this.right = null;
-    }
-}
+// @本程序复用了同一级目录中的【TreeNode.java】public类：TreeNode
 
 // 【正式开始】：从一棵空树开始，一步步插入value值，从而构造起一整棵BST二叉搜索树
 public class BST_Insert {
